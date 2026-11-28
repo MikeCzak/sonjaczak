@@ -701,3 +701,9 @@ Aus der früheren Tabelle „Offene Entscheidungen“ im Projektstand:
   `app.inquiry_spam_phrases`, Treffer bekommen „[Spam?]“ im Betreff (`mail.subject.spam`) und Log „Inquiry marked as
   spam“; SP4 `SpamDetectorTest` (beide Beispiele markiert, „über Google gefunden“ und „Seong“ nicht) und
   `ContactFormTest::testSuspectedSpamIsMarkedButStillSent`. 241 Tests grün, PHPStan ohne Fehler. Gepusht 2026-11-28.
+- 2026-11-28: CI zum Spam-Commit scheiterte an `composer audit`: 17 Sicherheitsmeldungen vom 2026-11-25 in 9
+  Symfony-Paketen (u. a. mailer, routing, security-core, security-http, http-client, serializer), behoben ab 8.1.12.
+  `composer update "symfony/*" --with-all-dependencies`: Symfony 8.1.11 → 8.1.12/8.1.13, `symfony/stimulus-bundle`
+  3.7.0 → 3.8.0 (Bedingung `^3.8`), dazu Patch-Versionen von doctrine/collections, doctrine/deprecations,
+  egulias/email-validator. Danach keine Meldungen, 241 Tests grün, PHPStan ohne Fehler. Stimulus-Controller (Raster,
+  Ziehen, Texte bearbeiten) nicht automatisch getestet: nach dem Deploy im Browser prüfen.
