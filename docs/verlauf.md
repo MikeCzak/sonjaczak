@@ -707,3 +707,9 @@ Aus der früheren Tabelle „Offene Entscheidungen“ im Projektstand:
   3.7.0 → 3.8.0 (Bedingung `^3.8`), dazu Patch-Versionen von doctrine/collections, doctrine/deprecations,
   egulias/email-validator. Danach keine Meldungen, 241 Tests grün, PHPStan ohne Fehler. Stimulus-Controller (Raster,
   Ziehen, Texte bearbeiten) nicht automatisch getestet: nach dem Deploy im Browser prüfen.
+- 2026-11-28: Spamschutz und Sicherheitsupdates live (CI 46173708015: Tests, Build, Deploy erfolgreich).
+- 2026-11-30: Spam SP5 (Filter „[Spam?]“ im Postfach) von Mike erledigt; Raster, Ziehen und „Texte bearbeiten“ nach
+  `stimulus-bundle` 3.8 im Browser geprüft (Mike). Mike hat mit Sonja in Produktion Honorarnoten nachgestellt (Test,
+  werden gelöscht; App für Honorarnoten erst ab 2027). `deployment.md`: Abschnitt „Datenbank von Hand“ (Sicherung,
+  psql über `docker exec` und `docker compose -p sonjaczak exec`) und Compose-Befehle über den Projektnamen; lokal
+  getestet, dass `ps`, `exec` und `logs` mit `-p` ohne Compose-Dateien gehen (Compose v2.33.1).

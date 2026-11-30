@@ -574,4 +574,36 @@ sudo docker ps --filter label=com.docker.compose.project=sonjaczak   # Status
 sudo docker logs -f sonjaczak-php-1                                   # Logs (Caddy/FrankenPHP)
 sudo docker stats --no-stream                                         # RAM
 free -m                                                               # RAM/Swap des Servers
+sudo docker ps --format '{{.Label "com.docker.compose.service"}}  {{.Names}}'  # Servicenamen
 ```
+
+**Mit Compose über den Projektnamen:** `docker compose ps` allein findet nichts, weil die Compose-Dateien in
+`/srv/sonjaczak/release/` liegen. Für `ps`, `exec` und `logs` reicht der Projektname aus `deploy.sh`, ohne Dateien
+(lokal getestet mit Compose v2.33.1, 2026-11-30):
+
+```bash
+sudo docker compose -p sonjaczak ps --format '{{.Service}}  {{.Name}}'
+sudo docker compose -p sonjaczak exec php bin/console about
+sudo docker compose -p sonjaczak logs --tail 50 php
+```
+
+**Nicht** `up`, `down` oder `restart` so aufrufen: `down` braucht keine Datei und stoppt die Produktion, `up` ohne
+Dateien und `IMAGE_TAG` nähme ein anderes Image. Starten und Aktualisieren nur über `deploy.sh` bzw. die CI.
+
+### Datenbank von Hand (nur als Ausnahme)
+
+Schema-Änderungen gehören in Migrationen; das hier ist nur für Ausnahmen wie das Löschen von Test-Honorarnoten.
+
+```bash
+# Vorher eine Sicherung ins eigene Home (mit age verschlüsselt, wie S11), danach wieder löschen
+sudo /usr/local/sbin/sonjaczak-backup > ~/vor-aenderung-$(date +%F).dump.age
+
+# psql im Datenbank-Container. Kein Passwort: Benutzer und Datenbank kommen aus den Umgebungsvariablen des
+# Containers (POSTGRES_USER, POSTGRES_DB), Verbindung über den lokalen Socket (wie backup.sh und restore-test.sh)
+sudo docker exec -it sonjaczak-database-1 sh -c 'exec psql --username="$POSTGRES_USER" --dbname="$POSTGRES_DB"'
+# dasselbe über den Servicenamen
+sudo docker compose -p sonjaczak exec database sh -c 'exec psql --username="$POSTGRES_USER" --dbname="$POSTGRES_DB"'
+```
+
+In psql: `\dt` Tabellen, `\d invoice` Spalten einer Tabelle, `\q` beenden. Änderungen immer in `BEGIN; … COMMIT;`
+(oder `ROLLBACK;`), vorher mit `SELECT` ansehen.
